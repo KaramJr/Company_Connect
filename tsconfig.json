@@ -1,0 +1,67 @@
+/**
+ * Role-based access control.
+ * Mirrors the six system roles from the data model (roles table).
+ * Readers are NOT admin-class and can never reach /admin/*.
+ */
+export const ROLES = [
+  "owner",
+  "publisher",
+  "editor",
+  "contributor",
+  "analyst",
+  "reader",
+] as const;
+
+export type Role = (typeof ROLES)[number];
+
+/** Roles allowed into the admin dashboard. Reader is intentionally excluded (D25). */
+export const ADMIN_ROLES: Role[] = [
+  "owner",
+  "publisher",
+  "editor",
+  "contributor",
+  "analyst",
+];
+
+export function isAdminRole(role: Role | undefined | null): boolean {
+  return !!role && ADMIN_ROLES.includes(role);
+}
+
+/** Capability keys — a subset for nav gating this increment; extend as features land. */
+export type Permission =
+  | "content.create"
+  | "content.publish"
+  | "content.review"
+  | "analytics.view"
+  | "branding.manage"
+  | "users.manage"
+  | "submissions.moderate";
+
+const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  owner: [
+    "content.create",
+    "content.publish",
+    "content.review",
+    "analytics.view",
+    "branding.manage",
+    "users.manage",
+    "submissions.moderate",
+  ],
+  publisher: [
+    "content.create",
+    "content.publish",
+    "content.review",
+    "analytics.view",
+    "branding.manage",
+    "submissions.moderate",
+  ],
+  editor: ["content.create", "content.review", "analytics.view", "submissions.moderate"],
+  contributor: ["content.create"],
+  analyst: ["analytics.view"],
+  reader: [],
+};
+
+export function can(role: Role | undefined | null, permission: Permission): boolean {
+  if (!role) return false;
+  return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
+}

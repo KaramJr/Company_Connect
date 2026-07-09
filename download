@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────
+# REQUIRED
+# ─────────────────────────────────────────────────────────────
+# Local Postgres via `docker compose up -d`
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/company_connect?schema=public"
+
+# Generate with: npx auth secret
+AUTH_SECRET=""
+
+APP_URL="http://localhost:3000"
+
+# ─────────────────────────────────────────────────────────────
+# SEED — controls who can sign in
+# Any employee with an email at SEED_DOMAIN gets a magic link.
+# ─────────────────────────────────────────────────────────────
+SEED_DOMAIN="acme.com"
+SEED_ADMIN_EMAIL="admin@acme.com"
+
+# ─────────────────────────────────────────────────────────────
+# EMAIL (optional in dev)
+# Leave SMTP_HOST blank and sign-in links print to the terminal.
+# Required in production for real magic-link delivery.
+# ─────────────────────────────────────────────────────────────
+SMTP_HOST=""
+SMTP_PORT="587"
+SMTP_USER=""
+SMTP_PASSWORD=""
+EMAIL_FROM="Company Connect <no-reply@company.com>"
+
+# ─────────────────────────────────────────────────────────────
+# OPTIONAL INTEGRATIONS (features degrade gracefully if unset)
+# ─────────────────────────────────────────────────────────────
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""
+TEAMS_WEBHOOK_URL=""
+CRON_SECRET=""   # set equal to AUTH_SECRET when deploying to Vercel

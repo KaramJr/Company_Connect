@@ -1,0 +1,253 @@
+# How to actually see this thing run
+
+You have a folder of source code. A browser can't open source code — it needs to be
+*built and served*. Below are two ways to do that.
+
+**Path A** uses nothing but a web browser. No installs. Works on any computer,
+including a locked-down work laptop. **Start here.**
+
+**Path B** runs it on your own machine. Faster afterwards, but you install two things first.
+
+---
+
+# PATH A — Run it in your browser (recommended)
+
+About 25 minutes. Nothing to install.
+
+## A1. Get a free database (5 min)
+
+1. Go to **neon.com** → **Sign up** (free, no card).
+2. Click **Create project**. Name it `company-connect`. Accept the defaults.
+3. You'll land on a page showing a **connection string** that looks like:
+   ```
+   postgresql://neondb_owner:AbC123xyz@ep-cool-name-123456.us-east-2.aws.neon.tech/neondb?sslmode=require
+   ```
+4. **Copy it.** Paste it somewhere safe — a notes app. You need it twice.
+
+That's your database. It lives in the cloud; nothing runs on your computer.
+
+## A2. Put the code on GitHub (5 min)
+
+1. Go to **github.com** → sign up if you haven't.
+2. Click **+** (top right) → **New repository**.
+   - Name: `company-connect`
+   - Select **Private**
+   - Click **Create repository**
+3. On the next page click the link **uploading an existing file**.
+4. **Unzip `company-connect.zip` on your computer.** Open the resulting
+   `company-connect` folder. Select **everything inside it** and drag it all
+   into the GitHub upload box.
+   > Drag the *contents*, not the folder itself. You should see `package.json`,
+   > `src`, `prisma`, and the rest at the top level.
+5. Scroll down, click **Commit changes**.
+
+## A3. Open it in a Codespace (3 min)
+
+1. On your repository page, click the green **Code** button.
+2. Choose the **Codespaces** tab → **Create codespace on main**.
+
+A full code editor opens in your browser. Wait for it to finish loading —
+about a minute. At the bottom you'll see a **Terminal** panel. That's where you type.
+
+> No terminal? Menu (☰, top-left) → **Terminal** → **New Terminal**.
+
+## A4. Set it up (10 min)
+
+Type each command into the terminal and press **Enter**. Wait for each to finish
+before typing the next.
+
+**1. Install the code's dependencies.** (Takes 1–2 minutes.)
+```bash
+npm install
+```
+
+**2. Create your settings file.**
+```bash
+cp .env.example .env
+```
+
+**3. Generate a security key.**
+```bash
+npx auth secret
+```
+If it asks anything, press Enter to accept.
+
+**4. Open `.env` and fill in three values.**
+In the file list on the left, click **`.env`**.
+(Don't see it? Click the ⚙️/dots menu in the file panel and turn on hidden files —
+or just run `code .env` in the terminal.)
+
+Change these three lines:
+
+```env
+DATABASE_URL="paste-your-neon-connection-string-here"
+SEED_DOMAIN="yourcompany.com"
+SEED_ADMIN_EMAIL="you@yourcompany.com"
+```
+
+- `DATABASE_URL` — the string you copied from Neon in step A1.
+- `SEED_DOMAIN` — your real company email domain. If your email is
+  `karam@acme.ae`, this is `acme.ae`.
+- `SEED_ADMIN_EMAIL` — your own work email.
+
+Save with **Ctrl+S** (or **Cmd+S** on Mac).
+
+**5. Build the database tables.**
+```bash
+npx prisma db push
+```
+
+**6. Create your company and a demo issue.**
+```bash
+npx prisma db seed
+```
+You should see: `✅ Seeded.`
+
+**7. Start it.**
+```bash
+npm run dev
+```
+
+Wait for `✓ Ready`. A small popup appears saying a port is available —
+click **Open in Browser**.
+
+> No popup? Click the **Ports** tab next to the terminal, find port **3000**,
+> and click the little globe icon.
+
+**You're now looking at the running app.**
+
+## A5. Sign in (2 min)
+
+1. Type your work email (`you@yourcompany.com`) → **Email me a sign-in link**.
+2. **Nothing arrives in your inbox.** That's correct — email isn't configured yet.
+3. Go back to the **Terminal** tab. You'll see this:
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SIGN-IN LINK for you@yourcompany.com
+  (SMTP not configured — paste this into your browser)
+
+  https://...-3000.app.github.dev/api/auth/callback/nodemailer?token=...
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+4. Copy that whole link, paste it in the browser tab, press Enter.
+
+**You're in.** You'll land on the admin dashboard.
+
+## A6. Look around
+
+- **`/admin/dashboard`** — your dashboard: stats, content pipeline, activity.
+- **`/home`** — what employees see. Click the demo issue and read it.
+- Try the **moon/sun icon** — dark mode.
+- Sign out, then sign in with a *different* `@yourcompany.com` address. That
+  person becomes an employee automatically, lands on `/home`, and **cannot**
+  reach `/admin`. That's the security boundary working.
+
+## A7. Write your own newsletter
+
+1. In the file list, open **`content/issue.ts`**.
+2. Change the title, subtitle, and the articles. Save.
+3. In the terminal press **Ctrl+C** to stop the app, then:
+```bash
+npm run issue:publish
+npm run dev
+```
+Refresh `/home`. Your newsletter is live.
+
+**Stop here if you just wanted to see it.** When you're ready to put it in front
+of real employees, follow `LAUNCH.md` — that covers real email, a custom
+domain, and the security step you must not skip.
+
+---
+
+# PATH B — Run it on your own computer
+
+Only if you'd rather work locally.
+
+## B1. Install two things
+
+- **Node.js 20 or newer** → nodejs.org → download the **LTS** version → install.
+- **Docker Desktop** → docker.com/products/docker-desktop → install → **open it**
+  and leave it running.
+
+Confirm both worked. Open **Terminal** (Mac: Cmd+Space, type "Terminal") or
+**PowerShell** (Windows: Start, type "PowerShell") and run:
+
+```bash
+node --version     # should print v20.x or higher
+docker --version   # should print a version
+```
+
+## B2. Go to the folder
+
+Unzip `company-connect.zip`. Then in the terminal:
+
+```bash
+cd Downloads/company-connect
+```
+Adjust the path if you unzipped it elsewhere. On Windows, use `cd Downloads\company-connect`.
+
+> **Shortcut:** type `cd ` (with a space), then drag the folder from Finder or
+> File Explorer onto the terminal window. It fills in the path for you.
+
+## B3. Set it up
+
+```bash
+npm install
+cp .env.example .env
+npx auth secret
+```
+
+Open `.env` in any text editor and set:
+
+```env
+SEED_DOMAIN="yourcompany.com"
+SEED_ADMIN_EMAIL="you@yourcompany.com"
+```
+
+Leave `DATABASE_URL` as-is — Docker provides the database locally.
+
+```bash
+docker compose up -d
+npx prisma db push
+npx prisma db seed
+npm run dev
+```
+
+Open **http://localhost:3000**. Sign in with your work email, and grab the
+sign-in link from the terminal, exactly as in step A5.
+
+---
+
+# When things go wrong
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `command not found: npm` | Node isn't installed | Install Node.js (B1) |
+| `Cannot find module` | Dependencies missing | Run `npm install` again |
+| `Can't reach database server` | Database not running / wrong URL | Path A: check `DATABASE_URL`. Path B: open Docker Desktop, then `docker compose up -d` |
+| `Environment variable not found: DATABASE_URL` | `.env` missing or unsaved | `cp .env.example .env`, then save your edits |
+| "That email isn't registered to a company" | Your email domain ≠ `SEED_DOMAIN` | Fix `.env`, then `npx prisma db seed` |
+| No sign-in email | Expected — SMTP isn't set up | The link prints in the **terminal** |
+| Page won't load | Server stopped | Run `npm run dev` again |
+| `port 3000 already in use` | It's already running | Look for the other terminal tab, or restart the machine |
+
+**Start over cleanly at any time:**
+```bash
+npx prisma db push --force-reset
+npx prisma db seed
+npm run dev
+```
+
+---
+
+# What you should be seeing
+
+If this worked, you can:
+- sign in with your work email, no password;
+- see an admin dashboard with a sidebar, stats, and a content pipeline;
+- read a real newsletter at `/home` with a progress bar as you scroll;
+- watch a colleague's email auto-create them as a reader who can't reach admin.
+
+If you got there, everything else is polish. Next: `LAUNCH.md`.

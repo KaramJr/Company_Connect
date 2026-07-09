@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { getCurrentUser } from "@/lib/session";
+import { getIssueBySlug } from "@/features/portal/queries";
+import { Card } from "@/components/ui/card";
+
+export default async function IssuePage({ params }: { params: Promise<{ slug: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  const { slug } = await params;
+  const issue = await getIssueBySlug(user.orgId, slug);
+  if (!issue) notFound();
+
+  return (
+    <article className="flex flex-col gap-8">
+      <Link href="/home" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> Home
+      </Link>
+
+      <header>
+        <h1 className="font-serif text-4xl leading-tight">{issue.title}</h1>
+        {issue.subtitle && <p className="mt-3 text-lg text-muted-foreground">{issue.subtitle}</p>}
+      </header>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          In this issue
+        </h2>
+        {issue.articles.length === 0 && (
+          <p className="text-sm text-muted-foreground">No articles yet.</p>
+        )}
+        {issue.articles.map((a, i) => (
+          <Link key={a.id} href={`/read/${a.slug}`}>
+            <Card className="flex gap-4 p-4 transition-colors hover:bg-muted">
+              <span className="text-sm tabular-nums text-muted-foreground">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0">
+                <p className="font-medium">{a.title}</p>
+                {a.excerpt && (
+                  <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{a.excerpt}</p>
+                )}
+              </div>
+            </Card>
+          </Link>
+        ))}
+      </section>
+    </article>
+  );
+}
